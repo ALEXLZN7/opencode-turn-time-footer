@@ -1,10 +1,17 @@
 {
   "setting.timezone.title": "时区偏移",
-  "setting.timezone.desc": "距 UTC 的分钟数，例如 +08:00 或 480，按回车保存。",
+  "setting.timezone.desc": "留空跟随系统时区，或填 +08:00、480，按回车保存。",
+  "setting.timezone.placeholder": "自动（系统时区），或 +08:00 / 480",
+  "setting.smart.title": "智能日期",
+  "setting.smart.desc": "今天只显示时间，昨天显示“昨天”，更早的日期显示年月日。",
   "setting.seconds.title": "显示秒",
   "setting.seconds.desc": "在底部时间里包含秒。",
   "setting.date.title": "显示日期",
   "setting.date.desc": "在时间前显示年、月、日。",
-  "error.offset": "时区偏移无效，请填 +08:00 或 480 这样的值。",
-  "toast.saved": "时区偏移已设为 {{value}}"
+  "help.copy": "点击复制：{{time}}",
+  "menu.copyTime": "复制消息时间",
+  "toast.copied": "已复制时间",
+  "toast.saved": "时区偏移已保存",
+  "toast.auto": "跟随系统时区",
+  "error.offset": "时区偏移无效，请填 +08:00 或 480 这样的值。"
 }

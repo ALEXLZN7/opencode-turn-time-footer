@@ -9,7 +9,9 @@ Build · DeepSeek V4.1 Flash · 1 秒 · 2026/12/27 15:55 · 112.7 tok/s
 ## 功能
 
 - 在助手消息底部的 `session.message.footer` 插槽显示日期和时间。
-- 时区偏移可配置（默认 `+08:00`）；Rune 的 JS 运行时本地时间按 UTC 返回，所以偏移是自己算的。
+- 智能日期：今天只显示时间，昨天显示“昨天 HH:mm”，更早显示 `YYYY/MM/DD HH:mm`。
+- 默认跟随系统时区（`System.UtcOffset`），可手动填时区偏移覆盖。
+- 点击时间复制完整时间戳（`YYYY-MM-DD HH:mm:ss +08:00`）；消息右键菜单里也有 **复制消息时间**。
 - 可选显示秒、可选显示日期。
 - 只改界面：不碰提示词和会话历史，前缀缓存命中不受影响。
 - 只读插件：不需要特权能力，不联网。
@@ -47,7 +49,8 @@ opencode plugin add opencode-turn-time-footer
 
 | 设置 | 默认 | 说明 |
 | --- | --- | --- |
-| 时区偏移 | `+08:00` | 接受 `+08:00`、`480`、`UTC+9`、`-05:30`，按回车保存。 |
+| 时区偏移 | 自动（系统时区） | 留空跟随系统时区；也可填 `+08:00`、`480`、`UTC+9`、`-05:30`，按回车保存。 |
+| 智能日期 | 开 | 今天只显示时间，昨天显示“昨天”，更早显示年月日。 |
 | 显示秒 | 关 | 加上 `:ss`。 |
 | 显示日期 | 开 | 时间前显示年月日；关掉只显示时分。 |
 
@@ -58,7 +61,7 @@ opencode plugin add opencode-turn-time-footer
   "plugins": [
     {
       "package": "opencode-turn-time-footer",
-      "options": { "utcOffset": 480, "showSeconds": false, "showDate": true }
+      "options": { "utcOffset": 480, "smartDate": true, "showSeconds": false, "showDate": true }
     }
   ]
 }
@@ -68,9 +71,11 @@ opencode plugin add opencode-turn-time-footer
 
 ## 实现说明
 
-- 用 `ctx.AddSlot({ at: "session.message.footer" })` 渲染一个小的 `ui.text` 节点。
+- 用 `ctx.AddSlot({ at: "session.message.footer" })` 渲染一行可点击的 `ui.row` + `ui.text`。
 - 插槽只给 `sessionId` 和 `messageId`；插件通过 `Server.Resource` 取助手消息，用 `time.completed ?? time.created`，失败时退回 `Timeline.Turns`。
-- 时间戳先加上配置的偏移再用 `getUTC*` 读字段，因为 Rune 里 `Date` 的本地 getter 返回的是 UTC。
+- 时区取自 `System.UtcOffset`（或手动偏移），字段一律用 `getUTC*` 读，因为 Rune 的 `Date` 本地 getter 返回的是 UTC。
+- “今天/昨天”用 `I18n.RelativeDay`，标签跟随界面语言。
+- `ctx.AddMenuItem({ menu: "session.message" })` 给助手消息加了 **复制消息时间**；点击底部时间复制的是同一个完整时间戳。
 
 ## 开发
 

@@ -1,9 +1,10 @@
 "use strict"
 
 const DEFAULT_PREFS = Object.freeze({
-  utcOffset: 480,
+  utcOffset: null, // null means follow the system time zone
   showSeconds: false,
   showDate: true,
+  smartDate: true,
 })
 
 function pad(n) {
@@ -11,8 +12,9 @@ function pad(n) {
 }
 
 // Minutes east of UTC from a number ("480") or a string ("+08:00", "UTC+9", "-05:30").
-// Returns null when the value is not a valid offset.
+// An empty string means "follow the system time zone" and reads as null; invalid input also returns null.
 function parseOffset(value) {
+  if (value === null || value === undefined) return null
   if (typeof value === "number" && Number.isFinite(value)) {
     const n = Math.trunc(value)
     return Math.abs(n) <= 14 * 60 ? n : null
@@ -48,25 +50,102 @@ function formatOffset(minutes) {
   return sign + pad(Math.floor(abs / 60)) + ":" + pad(abs % 60)
 }
 
-// Rune's JavaScript runtime reports UTC for Date's local getters, so the offset is
-// applied to the timestamp and every field is read with getUTC*.
-function formatStamp(ms, prefs) {
-  const opts = Object.assign({}, DEFAULT_PREFS, prefs || {})
-  const offset =
-    typeof opts.utcOffset === "number" && Number.isFinite(opts.utcOffset)
-      ? Math.trunc(opts.utcOffset)
-      : DEFAULT_PREFS.utcOffset
-  const t = new Date(ms + offset * 60000)
-  const datePart =
-    opts.showDate === false
-      ? ""
-      : t.getUTCFullYear() + "/" + pad(t.getUTCMonth() + 1) + "/" + pad(t.getUTCDate()) + " "
-  const timePart =
+// Minutes to add to UTC for `ms`: the explicit preference when set, else the system offset
+// (`System.UtcOffset(ms)` in seconds) rounded to the minute.
+function offsetMinutesAt(prefs, systemOffsetSeconds) {
+  const p = Object.assign({}, DEFAULT_PREFS, prefs || {})
+  if (typeof p.utcOffset === "number" && Number.isFinite(p.utcOffset)) return Math.trunc(p.utcOffset)
+  if (typeof systemOffsetSeconds === "number" && Number.isFinite(systemOffsetSeconds)) {
+    return Math.round(systemOffsetSeconds / 60)
+  }
+  return 0
+}
+
+// Start of the local day containing `ms`, as a whole number of days since the epoch.
+// Rune's JavaScript runtime reports UTC for Date's local getters, so the offset is applied
+// to the timestamp and every field is read with getUTC*.
+function dayIndex(ms, offsetMinutes) {
+  const t = new Date(ms + offsetMinutes * 60000)
+  return Math.floor(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) / 86400000)
+}
+
+function timeText(ms, offsetMinutes, showSeconds) {
+  const t = new Date(ms + offsetMinutes * 60000)
+  return (
     pad(t.getUTCHours()) +
     ":" +
     pad(t.getUTCMinutes()) +
-    (opts.showSeconds === true ? ":" + pad(t.getUTCSeconds()) : "")
-  return datePart + timePart
+    (showSeconds === true ? ":" + pad(t.getUTCSeconds()) : "")
+  )
 }
 
-module.exports = { DEFAULT_PREFS, parseOffset, formatOffset, formatStamp }
+function dateText(ms, offsetMinutes) {
+  const t = new Date(ms + offsetMinutes * 60000)
+  return t.getUTCFullYear() + "/" + pad(t.getUTCMonth() + 1) + "/" + pad(t.getUTCDate())
+}
+
+// Full date and time in the fixed YYYY/MM/DD HH:mm format.
+function formatStamp(ms, prefs) {
+  const p = Object.assign({}, DEFAULT_PREFS, prefs || {})
+  const offset = offsetMinutesAt(p)
+  const prefix = p.showDate === false ? "" : dateText(ms, offset) + " "
+  return prefix + timeText(ms, offset, p.showSeconds === true)
+}
+
+// What the footer shows. Today: "15:55". Yesterday: "<relativeDay(-1)> 15:55". Older: "2026/12/25 15:55".
+// `options`: { prefs, offsetMinutes, now, relativeDay?(days) => string | null }
+function formatDisplay(ms, options) {
+  const o = options || {}
+  const p = Object.assign({}, DEFAULT_PREFS, o.prefs || {})
+  const offset =
+    typeof o.offsetMinutes === "number" && Number.isFinite(o.offsetMinutes)
+      ? Math.trunc(o.offsetMinutes)
+      : 0
+  const time = timeText(ms, offset, p.showSeconds === true)
+  if (p.showDate === false) return time
+  if (p.smartDate !== false && typeof o.now === "number" && Number.isFinite(o.now)) {
+    const pastDays = dayIndex(o.now, offset) - dayIndex(ms, offset)
+    if (pastDays === 0) return time
+    if (pastDays === 1) {
+      // I18n.RelativeDay(-1) is "yesterday".
+      const label = typeof o.relativeDay === "function" ? o.relativeDay(-1) : null
+      if (label) return label + " " + time
+    }
+  }
+  return dateText(ms, offset) + " " + time
+}
+
+// Full timestamp for copying: YYYY-MM-DD HH:mm:ss plus the UTC offset, e.g. 2026-12-27 16:13:05 +08:00.
+function formatFull(ms, offsetMinutes) {
+  const offset =
+    typeof offsetMinutes === "number" && Number.isFinite(offsetMinutes)
+      ? Math.trunc(offsetMinutes)
+      : 0
+  const t = new Date(ms + offset * 60000)
+  return (
+    t.getUTCFullYear() +
+    "-" +
+    pad(t.getUTCMonth() + 1) +
+    "-" +
+    pad(t.getUTCDate()) +
+    " " +
+    pad(t.getUTCHours()) +
+    ":" +
+    pad(t.getUTCMinutes()) +
+    ":" +
+    pad(t.getUTCSeconds()) +
+    " " +
+    formatOffset(offset)
+  )
+}
+
+module.exports = {
+  DEFAULT_PREFS,
+  parseOffset,
+  formatOffset,
+  offsetMinutesAt,
+  dayIndex,
+  formatStamp,
+  formatDisplay,
+  formatFull,
+}
