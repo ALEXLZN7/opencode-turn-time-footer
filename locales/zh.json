@@ -1,0 +1,10 @@
+{
+  "setting.timezone.title": "时区偏移",
+  "setting.timezone.desc": "距 UTC 的分钟数，例如 +08:00 或 480，按回车保存。",
+  "setting.seconds.title": "显示秒",
+  "setting.seconds.desc": "在底部时间里包含秒。",
+  "setting.date.title": "显示日期",
+  "setting.date.desc": "在时间前显示年、月、日。",
+  "error.offset": "时区偏移无效，请填 +08:00 或 480 这样的值。",
+  "toast.saved": "时区偏移已设为 {{value}}"
+}

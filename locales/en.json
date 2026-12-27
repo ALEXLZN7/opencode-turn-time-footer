@@ -1,0 +1,10 @@
+{
+  "setting.timezone.title": "UTC offset",
+  "setting.timezone.desc": "Minutes from UTC, e.g. +08:00 or 480. Press Enter to save.",
+  "setting.seconds.title": "Show seconds",
+  "setting.seconds.desc": "Include seconds in the footer time.",
+  "setting.date.title": "Show date",
+  "setting.date.desc": "Include the year, month and day before the time.",
+  "error.offset": "Invalid UTC offset. Use +08:00 or 480.",
+  "toast.saved": "UTC offset set to {{value}}"
+}
