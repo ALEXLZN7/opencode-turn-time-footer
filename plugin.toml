@@ -6,6 +6,7 @@ entry = "init.js"
 description = "Shows the local date and time under each assistant reply in OpenCode Desktop."
 authors = ["Bismarck"]
 license = "MIT"
+homepage = "https://github.com/ALEXLZN7/opencode-turn-time-footer"
 
 [[stores]]
 name = "prefs"

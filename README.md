@@ -36,7 +36,7 @@ Restart OpenCode Desktop, then open **Settings → Extensions → Plugins**, app
 ### From a package (after publishing)
 
 ```sh
-opencode plugin add github:<you>/opencode-turn-time
+opencode plugin add github:ALEXLZN7/opencode-turn-time-footer
 # or, after `npm publish`
 opencode plugin add opencode-turn-time-footer
 ```

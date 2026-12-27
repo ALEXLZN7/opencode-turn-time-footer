@@ -36,7 +36,7 @@ Windows 上是 `C:\Users\<你>\.config\opencode\plugins\turn-time-footer\`。
 ### 以包的形式安装（发布之后）
 
 ```sh
-opencode plugin add github:<你>/opencode-turn-time
+opencode plugin add github:ALEXLZN7/opencode-turn-time-footer
 # 或者 npm publish 之后
 opencode plugin add opencode-turn-time-footer
 ```

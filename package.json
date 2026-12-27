@@ -4,6 +4,14 @@
   "description": "OpenCode Desktop plugin that shows the local date and time under each assistant reply.",
   "license": "MIT",
   "author": "Bismarck",
+  "homepage": "https://github.com/ALEXLZN7/opencode-turn-time-footer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ALEXLZN7/opencode-turn-time-footer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ALEXLZN7/opencode-turn-time-footer/issues"
+  },
   "type": "commonjs",
   "exports": {
     "./gui-experimental": "./plugin.toml"
