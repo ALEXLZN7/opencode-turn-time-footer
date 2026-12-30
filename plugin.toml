@@ -1,6 +1,6 @@
 id = "turn-time-footer"
 name = "Turn Time"
-version = "1.2.0"
+version = "1.2.1"
 contract = "1.14"
 entry = "init.js"
 description = "Shows the local date and time under each assistant reply in OpenCode Desktop."

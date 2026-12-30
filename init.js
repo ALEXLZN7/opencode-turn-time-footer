@@ -110,16 +110,20 @@ module.exports = plugin.defineWindow((ctx) => {
       const full = formatFull(ms, offset)
       const locale = I18n.Locale().id
       const version = [ms, offset, text, locale, prefs.Version()].join(":")
+      // The footer slot is a stretching column, so a bare pressable row fills the whole
+      // line. The wrapper stays full width while the row hugs the text.
       return view.Memo("turn-time:" + props.messageId, version, () =>
-        ui.row(
-          PRESSABLE,
-          {
-            key: "turn-time-row",
-            help: I18n.T("help.copy", { time: full }),
-            onPress: view.Handler(() => copyTime(ms, current())),
-          },
-          [ui.text(text, TEXT)],
-        ),
+        ui.box({ key: "turn-time-wrap", w: "full", align: "start" }, [
+          ui.row(
+            PRESSABLE,
+            {
+              key: "turn-time-row",
+              help: I18n.T("help.copy", { time: full }),
+              onPress: view.Handler(() => copyTime(ms, current())),
+            },
+            [ui.text(text, TEXT)],
+          ),
+        ]),
       )
     },
   })
